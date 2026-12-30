@@ -3,18 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Eden's NYE 2027 Photobooth</title>
+  <title>Eden's New Year's Eve Party - 2027 Photobooth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-dark: #07192f;
-      --panel: #0e2744;
-      --accent-red: #e63946;
-      --accent-red-hover: #f24c58;
-      --ice-blue: #a8dadc;
-      --frost: #f1faee;
-      --text-muted: #b8d0e6;
+      --bg-dark: #0a2a66;
+      --panel: #103a82;
+      --accent-red: #9b1b30;
+      --accent-red-hover: #b8233b;
+      --ice-blue: #c8e8ff;
+      --frost: #f4faff;
+      --text-muted: #cce4f7;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -36,33 +39,44 @@
     button:active { transform: scale(0.96); }
     .hidden { display: none !important; }
 
-    /* Top bar */
+    /* Minimal top bar — large frosted title, poppers on each side */
     .topbar {
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-      padding: 10px 18px;
-      background: rgba(7, 25, 47, 0.85);
-      border-bottom: 1px solid rgba(168, 218, 220, 0.2);
+      padding: 14px 20px;
+      background: rgba(10, 42, 102, 0.94);
+      border-bottom: 1px solid rgba(200, 232, 255, 0.3);
       z-index: 20;
     }
     .brand {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
+      font-size: clamp(1.6rem, 4.2vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 1.8px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.1;
     }
-    .brand span { color: var(--accent-red); }
+    .brand-frosted {
+      background: linear-gradient(180deg, #ffffff 0%, #e4f5ff 55%, #a7d9ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(4, 16, 44, 0.7)) drop-shadow(0 0 12px rgba(180, 232, 255, 0.55));
+    }
+
     .icon-btn {
-      background: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.14);
       color: var(--frost);
-      padding: 8px 14px;
-      font-size: 0.9rem;
+      padding: 10px 16px;
+      font-size: 0.95rem;
       border-radius: 10px;
     }
-    .icon-btn:hover { background: rgba(255,255,255,0.2); }
+    .icon-btn:hover { background: rgba(255,255,255,0.22); }
 
     /* Main stage */
     .stage {
@@ -72,7 +86,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      background: radial-gradient(circle at top, #1b4965 0%, #07192f 75%);
+      background: radial-gradient(circle at top, #134b9c 0%, #0a2a66 80%);
     }
     video#preview {
       width: 100%;
@@ -88,9 +102,34 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 6vh;
+      justify-content: space-between;
+      padding: 8vh 20px 6vh;
       pointer-events: none;
+    }
+    .ring-in-title {
+      margin: auto 0;
+      text-align: center;
+      font-family: 'Montserrat', 'Arial Black', sans-serif;
+      font-size: clamp(2.8rem, 8.8vw, 6.2rem);
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      line-height: 1.05;
+      /* Gold glitter texture matching "BIG BASH" style */
+      background-color: #f5c542;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%23b57b00'/%3E%3Ccircle cx='6' cy='8' r='2.5' fill='%23fff6b8'/%3E%3Ccircle cx='18' cy='4' r='1.8' fill='%23ffda44'/%3E%3Ccircle cx='30' cy='10' r='2.8' fill='%23d49b00'/%3E%3Ccircle cx='44' cy='6' r='2.2' fill='%23ffffff'/%3E%3Ccircle cx='56' cy='12' r='2.6' fill='%23ffcb2b'/%3E%3Ccircle cx='10' cy='22' r='2.4' fill='%23d99f00'/%3E%3Ccircle cx='24' cy='20' r='2.8' fill='%23ffffff'/%3E%3Ccircle cx='38' cy='24' r='2.1' fill='%23ffe46b'/%3E%3Ccircle cx='52' cy='22' r='2.5' fill='%239c6500'/%3E%3Ccircle cx='60' cy='30' r='2.2' fill='%23fff3a3'/%3E%3Ccircle cx='4' cy='36' r='2.6' fill='%23ffe052'/%3E%3Ccircle cx='16' cy='34' r='2.0' fill='%238c5a00'/%3E%3Ccircle cx='28' cy='38' r='2.9' fill='%23ffd02b'/%3E%3Ccircle cx='42' cy='36' r='2.4' fill='%23ffffff'/%3E%3Ccircle cx='54' cy='42' r='2.8' fill='%23c48900'/%3E%3Ccircle cx='12' cy='50' r='2.7' fill='%23ffffff'/%3E%3Ccircle cx='26' cy='52' r='2.2' fill='%23ffe87a'/%3E%3Ccircle cx='36' cy='48' r='2.5' fill='%23996200'/%3E%3Ccircle cx='48' cy='56' r='2.6' fill='%23ffd633'/%3E%3Ccircle cx='60' cy='58' r='2.0' fill='%23fff8cc'/%3E%3Ccircle cx='4' cy='60' r='2.3' fill='%23d19600'/%3E%3Ccircle cx='20' cy='62' r='2.5' fill='%23ffcb1f'/%3E%3C/svg%3E"),
+        linear-gradient(135deg, #fff3a8 0%, #f5b921 35%, #b87c00 65%, #ffe675 100%);
+      background-size: 56px 56px, 100% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 18px rgba(255, 208, 66, 0.55));
+    }
+    .start-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
     .start-btn {
       pointer-events: auto;
@@ -99,18 +138,18 @@
       font-size: clamp(1.5rem, 4vw, 2.5rem);
       padding: 20px 48px;
       border-radius: 999px;
-      box-shadow: 0 12px 35px rgba(230, 57, 70, 0.55), 0 0 0 5px rgba(255,255,255,0.2);
+      box-shadow: 0 12px 35px rgba(155, 27, 48, 0.55), 0 0 0 5px rgba(255,255,255,0.22);
       letter-spacing: 1px;
     }
     .start-btn:hover { background: var(--accent-red-hover); }
     .hint-pill {
       margin-top: 14px;
-      background: rgba(7, 25, 47, 0.72);
+      background: rgba(10, 42, 102, 0.78);
       padding: 8px 18px;
       border-radius: 999px;
       font-size: 0.95rem;
       color: var(--ice-blue);
-      border: 1px solid rgba(168,218,220,0.3);
+      border: 1px solid rgba(200,232,255,0.35);
     }
 
     /* Countdown UI */
@@ -121,13 +160,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(7, 25, 47, 0.25);
-      pointer-events: none;
+      background: rgba(10, 42, 102, 0.2);
+      pointer-events: auto;
     }
     .shot-badge {
       position: absolute;
       top: 20px;
-      background: rgba(7, 25, 47, 0.85);
+      background: rgba(10, 42, 102, 0.88);
       border: 2px solid var(--ice-blue);
       color: white;
       padding: 10px 24px;
@@ -140,25 +179,27 @@
       font-size: clamp(6rem, 22vw, 14rem);
       font-weight: 900;
       color: #fff;
-      text-shadow: 0 10px 40px rgba(0,0,0,0.6), 0 0 25px rgba(230,57,70,0.65);
+      text-shadow: 0 10px 40px rgba(0,0,0,0.55), 0 0 25px rgba(155,27,48,0.65);
       line-height: 1;
     }
-    .flash {
-      position: fixed;
-      inset: 0;
-      background: #fff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 100;
-      transition: opacity 0.08s ease;
+    .cancel-btn {
+      position: absolute;
+      bottom: 5vh;
+      background: rgba(10, 42, 102, 0.88);
+      color: #fff;
+      border: 2px solid rgba(200, 232, 255, 0.65);
+      padding: 14px 32px;
+      border-radius: 999px;
+      font-size: 1.1rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
     }
-    .flash.active { opacity: 1; }
+    .cancel-btn:hover { background: rgba(16, 58, 130, 0.96); }
 
     /* Review screen */
     .review-screen {
       position: absolute;
       inset: 0;
-      background: rgba(7, 25, 47, 0.96);
+      background: rgba(10, 42, 102, 0.96);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -171,24 +212,34 @@
       max-width: 96%;
       max-height: 62vh;
       border-radius: 12px;
-      box-shadow: 0 14px 40px rgba(0,0,0,0.6);
-      border: 3px solid rgba(255,255,255,0.85);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.5);
+      border: 3px solid rgba(255,255,255,0.9);
     }
     .review-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       justify-content: center;
     }
-    .btn-primary { background: var(--accent-red); color: #fff; padding: 14px 28px; font-size: 1.1rem; }
-    .btn-secondary { background: #1d4e89; color: #fff; padding: 14px 24px; font-size: 1.05rem; }
-    .auto-reset-text { color: var(--ice-blue); font-size: 0.95rem; font-weight: 600; }
+    .btn-primary { background: var(--accent-red); color: #fff; padding: 14px 32px; font-size: 1.1rem; }
+    .btn-primary:hover { background: var(--accent-red-hover); }
+    .btn-secondary { background: #1c6ea4; color: #fff; padding: 14px 28px; font-size: 1.05rem; }
+    .auto-reset-text { color: var(--ice-blue); font-size: 0.98rem; font-weight: 600; text-align: center; }
+    .timer-pill {
+      color: #ffffff;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(200,232,255,0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
 
-    /* Modal / Settings */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 14, 28, 0.8);
+      background: rgba(6, 22, 56, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -197,7 +248,7 @@
     }
     .modal {
       background: var(--panel);
-      border: 1px solid rgba(168,218,220,0.3);
+      border: 1px solid rgba(200,232,255,0.35);
       border-radius: 18px;
       width: 100%;
       max-width: 460px;
@@ -208,20 +259,38 @@
       flex-direction: column;
       gap: 14px;
     }
-    .modal h2 { margin: 0; font-size: 1.35rem; color: var(--frost); }
+    /* Static, no-scroll QR modal */
+    .qr-modal-box {
+      max-width: 420px;
+      padding: 18px 20px;
+      gap: 9px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .modal h2 { margin: 0; font-size: 1.3rem; color: var(--frost); }
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field label { font-size: 0.88rem; color: var(--text-muted); font-weight: 600; }
     .field input, .field select {
-      background: #07192f;
+      background: #0a2a66;
       color: white;
-      border: 1px solid rgba(168,218,220,0.35);
+      border: 1px solid rgba(200,232,255,0.35);
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 1rem;
+      user-select: text;
     }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
-    .qr-box { background: white; padding: 14px; border-radius: 12px; align-self: center; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+    .qr-box { background: white; padding: 10px; border-radius: 12px; align-self: center; line-height: 0; }
+
+    /* Host menu quick buttons */
+    .host-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(200,232,255,0.2);
+    }
 
     /* Gallery */
     .gallery-grid {
@@ -232,30 +301,19 @@
     .gallery-grid img {
       width: 100%;
       border-radius: 8px;
-      border: 2px solid rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,255,255,0.25);
       cursor: pointer;
-    }
-
-    @media print {
-      body * { visibility: hidden; }
-      #printTarget, #printTarget * { visibility: visible; }
-      #printTarget {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: auto;
-      }
     }
   </style>
 </head>
 <body>
 
+  <!-- Tap title 5 times quickly to open hidden Host Menu -->
   <div class="topbar">
-    <div class="brand">❄️ <span>Eden's</span> New Year's Eve Party</div>
-    <div style="display:flex; gap:8px;">
-      <button class="icon-btn" id="btnGallery">Gallery</button>
-      <button class="icon-btn" id="btnQR">QR Code</button>
-      <button class="icon-btn" id="btnSettings">⚙️ Settings</button>
+    <div class="brand" id="secretHostTrigger">
+      <span>🎉</span>
+      <span class="brand-frosted">Eden's New Year's Eve Party</span>
+      <span>🎉</span>
     </div>
   </div>
 
@@ -263,21 +321,17 @@
     <video id="preview" autoplay playsinline muted class="mirror"></video>
 
     <div class="overlay-ui" id="startOverlay">
-      <div style="text-align:center; margin-bottom:24px; text-shadow:0 4px 18px rgba(0,0,0,0.75);">
-        <div style="font-size:clamp(1.8rem, 5vw, 3.2rem); font-weight:900; color:#f1faee;">
-          Eden's New Year's Eve Party
-        </div>
-        <div style="font-size:clamp(1.2rem, 3vw, 1.8rem); font-weight:800; color:#e63946; letter-spacing:2px;">
-          RING IN 2027!
-        </div>
+      <div class="ring-in-title">RING IN 2027!</div>
+      <div class="start-controls">
+        <button class="start-btn" id="btnStart">TAP TO START</button>
+        <div class="hint-pill">4-photo winter card • Auto-saves to Google Drive</div>
       </div>
-      <button class="start-btn" id="btnStart">TAP TO START</button>
-      <div class="hint-pill">4-photo winter card • Auto-saves to Google Drive</div>
     </div>
 
     <div class="countdown-layer hidden" id="countdownLayer">
       <div class="shot-badge" id="shotBadge">Photo 1 of 4</div>
       <div class="count-num" id="countNum">3</div>
+      <button class="cancel-btn" id="btnCancelSession">Start Over</button>
     </div>
 
     <div class="review-screen hidden" id="reviewScreen">
@@ -285,36 +339,40 @@
       <div class="review-actions">
         <button class="btn-primary" id="btnReviewQR">Show QR Code</button>
         <button class="btn-secondary" id="btnNewSession">Start Next Group</button>
-        <button class="btn-secondary" id="btnDownload">Download Copy</button>
-        <button class="btn-secondary" id="btnPrint">Print</button>
       </div>
       <div class="auto-reset-text" id="autoResetText">Saving to Google Drive...</div>
+      <div class="timer-pill" id="timerText">Next group in 20s</div>
     </div>
   </div>
 
-  <div class="flash" id="flash"></div>
   <canvas id="workCanvas" width="1800" height="900" class="hidden"></canvas>
-  <img id="printTarget" class="hidden" alt="" />
 
   <!-- QR Modal -->
   <div class="modal-backdrop hidden" id="qrModal">
-    <div class="modal" style="text-align:center;">
+    <div class="modal qr-modal-box">
       <h2>Scan for Your Photos</h2>
-      <p style="margin:0; color:var(--text-muted); font-size:0.95rem;">Scan with your phone camera to view & download your photo.</p>
+      <p style="margin:0; color:var(--text-muted); font-size:0.88rem;">Scan with your phone camera to view & download your photo.</p>
       <div class="qr-box">
-        <img id="qrImg" width="220" height="220" alt="QR Code" />
+        <img id="qrImg" width="168" height="168" alt="QR Code" />
       </div>
-      <p id="qrUrlText" style="margin:0; font-size:0.8rem; word-break:break-all; color:var(--ice-blue);"></p>
+      <p id="qrUrlText" style="margin:0; font-size:0.72rem; word-break:break-all; color:var(--ice-blue); line-height:1.25;"></p>
+      <p style="margin:0; font-size:0.84rem; color:var(--frost); line-height:1.35;">Don't worry if you don't want to download or share it now—the Edens will be sharing all the photos after the party!</p>
+      <div class="timer-pill" id="qrTimerText" style="align-self:center;">Closing in 45s</div>
       <div class="modal-footer" style="justify-content:center;">
         <button class="btn-primary" id="btnCloseQR">Done</button>
       </div>
     </div>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- Hidden Host Settings Modal -->
   <div class="modal-backdrop hidden" id="settingsModal">
     <div class="modal">
-      <h2>Booth Settings</h2>
+      <h2>Host Menu & Settings</h2>
+      <div class="host-actions">
+        <button class="icon-btn" id="btnHostGallery">Open Gallery</button>
+        <button class="icon-btn" id="btnHostQR">Show Folder QR</button>
+        <button class="icon-btn" id="btnFullscreen">Toggle Fullscreen</button>
+      </div>
       <div class="field">
         <label>Camera</label>
         <select id="cameraSelect"></select>
@@ -325,7 +383,7 @@
       </div>
       <div class="field">
         <label>Greeting Text</label>
-        <input type="text" id="greetingInput" value="HAPPY NEW YEAR" />
+        <input type="text" id="greetingInput" value="HAPPY NEW YEAR!" />
       </div>
       <div class="field">
         <label>Countdown Seconds</label>
@@ -348,8 +406,8 @@
         <input type="checkbox" id="autoSaveToggle" />
       </div>
       <div class="field">
-        <label>Settings PIN</label>
-        <input type="password" id="pinInput" value="2027" />
+        <label>Host PIN</label>
+        <input type="password" id="pinInput" value="1277" />
       </div>
       <div class="modal-footer">
         <button class="icon-btn" id="btnCancelSettings">Cancel</button>
@@ -358,7 +416,7 @@
     </div>
   </div>
 
-  <!-- Gallery Modal -->
+  <!-- Gallery Modal (Host Only) -->
   <div class="modal-backdrop hidden" id="galleryModal">
     <div class="modal" style="max-width:720px;">
       <div class="row">
@@ -379,15 +437,15 @@
       countdownLayer: document.getElementById('countdownLayer'),
       shotBadge: document.getElementById('shotBadge'),
       countNum: document.getElementById('countNum'),
-      flash: document.getElementById('flash'),
       reviewScreen: document.getElementById('reviewScreen'),
       reviewImg: document.getElementById('reviewImg'),
       autoResetText: document.getElementById('autoResetText'),
+      timerText: document.getElementById('timerText'),
       canvas: document.getElementById('workCanvas'),
-      printTarget: document.getElementById('printTarget'),
       qrModal: document.getElementById('qrModal'),
       qrImg: document.getElementById('qrImg'),
       qrUrlText: document.getElementById('qrUrlText'),
+      qrTimerText: document.getElementById('qrTimerText'),
       settingsModal: document.getElementById('settingsModal'),
       galleryModal: document.getElementById('galleryModal'),
       galleryGrid: document.getElementById('galleryGrid'),
@@ -405,20 +463,22 @@
     const settings = Object.assign({
       cameraId: '',
       year: '2027',
-      greeting: 'HAPPY NEW YEAR',
+      greeting: 'HAPPY NEW YEAR!',
       countdown: 3,
       driveUrl: DEFAULT_DRIVE_FOLDER_URL,
       mirror: true,
       sound: true,
       autoSave: false,
-      pin: '2027',
+      pin: '1277',
     }, JSON.parse(localStorage.getItem('nyeBoothSettings') || '{}'));
 
     let currentStream = null;
     let lastDataUrl = '';
     let lastUploadedUrl = '';
     let resetTimer = null;
+    let qrTimer = null;
     let savedImages = [];
+    let sessionCancelled = false;
 
     function beep(freq = 880, dur = 0.12) {
       if (!settings.sound) return;
@@ -503,17 +563,22 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-      ctx.lineWidth = Math.max(1.5, r * 0.12);
+      ctx.lineWidth = Math.max(2.5, r * 0.085);
       ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       for (let i = 0; i < 6; i++) {
         ctx.rotate(Math.PI / 3);
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(0, -r);
-        ctx.moveTo(0, -r * 0.6);
-        ctx.lineTo(-r * 0.25, -r * 0.8);
-        ctx.moveTo(0, -r * 0.6);
-        ctx.lineTo(r * 0.25, -r * 0.8);
+        ctx.moveTo(0, -r * 0.65);
+        ctx.lineTo(-r * 0.24, -r * 0.85);
+        ctx.moveTo(0, -r * 0.65);
+        ctx.lineTo(r * 0.24, -r * 0.85);
+        ctx.moveTo(0, -r * 0.35);
+        ctx.lineTo(-r * 0.16, -r * 0.5);
+        ctx.moveTo(0, -r * 0.35);
+        ctx.lineTo(r * 0.16, -r * 0.5);
         ctx.stroke();
       }
       ctx.restore();
@@ -523,37 +588,37 @@
       const ctx = els.canvas.getContext('2d');
       const W = 1800, H = 900;
 
-      // Crisp winter blue gradient background
+      // Darker Royal / Disney's Frozen Blue gradient background
       const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, '#0b2545');
-      grad.addColorStop(0.5, '#1b4965');
-      grad.addColorStop(1, '#3d8cb3');
+      grad.addColorStop(0, '#0a2a66');
+      grad.addColorStop(0.5, '#134b9c');
+      grad.addColorStop(1, '#3c89d8');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
       // Soft frosty bokeh circles
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 36; i++) {
         const bx = (i * 197) % W;
         const by = (i * 131) % H;
         const br = 12 + (i % 5) * 18;
-        ctx.fillStyle = `rgba(220, 244, 255, ${0.04 + (i % 4) * 0.025})`;
+        ctx.fillStyle = `rgba(215, 240, 255, ${0.05 + (i % 4) * 0.025})`;
         ctx.beginPath();
         ctx.arc(bx, by, br, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Crisp white snowflakes
+      // Larger, crisper white snowflakes
       const flakes = [
-        [930, 110, 34, 0.75], [1080, 65, 22, 0.55], [1700, 105, 38, 0.8],
-        [1630, 250, 24, 0.6], [1725, 420, 28, 0.65], [970, 360, 26, 0.55],
-        [52, 70, 26, 0.6], [860, 440, 20, 0.5], [1160, 470, 18, 0.45],
-        [1410, 75, 20, 0.55], [1560, 455, 22, 0.55]
+        [930, 115, 58, 0.92], [1110, 58, 36, 0.78], [1695, 115, 68, 0.95],
+        [1635, 285, 42, 0.82], [1730, 445, 48, 0.88], [945, 405, 46, 0.82],
+        [56, 76, 44, 0.85], [1420, 68, 34, 0.75], [1565, 465, 36, 0.78],
+        [1060, 465, 30, 0.72]
       ];
       flakes.forEach(([x, y, r, a]) => drawSnowflake(ctx, x, y, r, a));
 
       // Top-left featured Photo 1 white frame
       ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowColor = 'rgba(0,0,0,0.34)';
       ctx.shadowBlur = 22;
       ctx.shadowOffsetY = 8;
       ctx.fillStyle = '#ffffff';
@@ -563,7 +628,7 @@
 
       // Bottom white strip for Photos 2, 3, 4
       ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowColor = 'rgba(0,0,0,0.34)';
       ctx.shadowBlur = 22;
       ctx.shadowOffsetY = 6;
       ctx.fillStyle = '#ffffff';
@@ -575,26 +640,52 @@
         drawCover(ctx, photos[i + 1], startX + i * (slotW + gap), startY, slotW, slotH);
       }
 
-      // Contemporary Red "2027" + crisp white "HAPPY NEW YEAR"
+      // Diagonal, sleek, deeper red "2027"
+      ctx.save();
+      ctx.translate(1315, 222);
+      ctx.rotate(-7 * Math.PI / 180);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '300 320px "Segoe UI Light", "Helvetica Neue", Helvetica, Arial, sans-serif';
+      ctx.shadowColor = 'rgba(5, 18, 48, 0.48)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = '#9b1b30';
+      ctx.fillText(settings.year || '2027', 0, 0);
+      ctx.restore();
+
+      // Larger "HAPPY NEW YEAR!"
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '900 265px "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-      ctx.shadowColor = 'rgba(7, 25, 47, 0.55)';
-      ctx.shadowBlur = 20;
-      ctx.shadowOffsetY = 10;
-      ctx.fillStyle = '#e63946';
-      ctx.fillText(settings.year || '2027', 1310, 260);
-
-      // Subtle white crisp outline highlight on year
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-      ctx.strokeText(settings.year || '2027', 1310, 260);
-
-      ctx.font = '800 48px "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-      ctx.fillStyle = '#f1faee';
+      ctx.font = '500 58px "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(5, 18, 48, 0.45)';
       ctx.shadowBlur = 10;
-      ctx.fillText((settings.greeting || 'HAPPY NEW YEAR').toUpperCase(), 1310, 425);
+      ctx.shadowOffsetY = 3;
+      ctx.fillText((settings.greeting || 'HAPPY NEW YEAR!').toUpperCase(), 1315, 398);
+
+      // Clean, airy, frosted "Eden's New Year's Eve Party"
+      const partyText = "Eden's New Year's Eve Party";
+      ctx.font = '500 40px "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif';
+      if ('letterSpacing' in ctx) {
+        ctx.letterSpacing = '2.5px';
+      }
+      const iceGrad = ctx.createLinearGradient(0, 444, 0, 488);
+      iceGrad.addColorStop(0, '#ffffff');
+      iceGrad.addColorStop(0.55, '#dff3ff');
+      iceGrad.addColorStop(1, '#9fd6ff');
+
+      ctx.shadowColor = 'rgba(5, 18, 48, 0.55)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 3;
+      ctx.fillStyle = iceGrad;
+      ctx.fillText(partyText, 1315, 466);
+
+      ctx.shadowColor = 'rgba(180, 232, 255, 0.75)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 0;
+      ctx.fillText(partyText, 1315, 466);
       ctx.restore();
 
       return els.canvas.toDataURL('image/png');
@@ -625,44 +716,48 @@
           lastUploadedUrl = json.url;
           els.autoResetText.textContent = 'Saved to Google Drive! Tap "Show QR Code" to grab it.';
         } else {
-          els.autoResetText.textContent = 'Saved locally (Drive upload returned an error).';
+          els.autoResetText.textContent = 'Saved locally — tap "Show QR Code" for the party folder.';
         }
       } catch (err) {
-        els.autoResetText.textContent = 'Saved locally on tablet (offline).';
+        els.autoResetText.textContent = 'Saved locally — tap "Show QR Code" for the party folder.';
       }
     }
 
     async function runSession() {
+      sessionCancelled = false;
       clearInterval(resetTimer);
+      clearInterval(qrTimer);
       els.startOverlay.classList.add('hidden');
       els.reviewScreen.classList.add('hidden');
+      els.qrModal.classList.add('hidden');
       els.countdownLayer.classList.remove('hidden');
 
       const photos = [];
       for (let i = 1; i <= 4; i++) {
+        if (sessionCancelled) return;
         els.shotBadge.textContent = `Photo ${i} of 4`;
         for (let t = settings.countdown; t >= 1; t--) {
+          if (sessionCancelled) return;
           els.countNum.textContent = t;
           beep(660, 0.1);
           await new Promise(r => setTimeout(r, 900));
         }
-        els.countNum.textContent = '😊';
+        if (sessionCancelled) return;
+        els.countNum.textContent = '🎉';
         beep(1100, 0.18);
-        els.flash.classList.add('active');
         photos.push(captureFrame());
-        await new Promise(r => setTimeout(r, 120));
-        els.flash.classList.remove('active');
+        await new Promise(r => setTimeout(r, 150));
+        if (sessionCancelled) return;
         if (i < 4) await new Promise(r => setTimeout(r, 850));
       }
 
+      if (sessionCancelled) return;
       els.countdownLayer.classList.add('hidden');
       lastDataUrl = buildMontage(photos);
       savedImages.unshift(lastDataUrl);
       els.reviewImg.src = lastDataUrl;
-      els.printTarget.src = lastDataUrl;
       els.reviewScreen.classList.remove('hidden');
 
-      // Always upload to Google Drive automatically
       uploadToDrive(lastDataUrl);
 
       if (settings.autoSave) {
@@ -670,38 +765,69 @@
       }
 
       let left = 20;
+      els.timerText.textContent = `Next group in ${left}s`;
       resetTimer = setInterval(() => {
+        if (!els.qrModal.classList.contains('hidden')) {
+          els.timerText.textContent = 'Timer paused while viewing QR code';
+          return;
+        }
         left--;
-        if (left <= 0 && els.qrModal.classList.contains('hidden')) {
+        if (left <= 0) {
           resetToStart();
+        } else {
+          els.timerText.textContent = `Next group in ${left}s`;
         }
       }, 1000);
     }
 
+    function cancelSession() {
+      sessionCancelled = true;
+      resetToStart();
+    }
+
     function resetToStart() {
       clearInterval(resetTimer);
+      clearInterval(qrTimer);
+      els.countdownLayer.classList.add('hidden');
+      els.qrModal.classList.add('hidden');
       els.reviewScreen.classList.add('hidden');
       els.startOverlay.classList.remove('hidden');
     }
 
-    function openQR() {
-      const url = lastUploadedUrl || settings.driveUrl || DEFAULT_DRIVE_FOLDER_URL;
-      els.qrUrlText.textContent = url;
-      els.qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
-      els.qrModal.classList.remove('hidden');
+    function closeQR() {
+      clearInterval(qrTimer);
+      els.qrModal.classList.add('hidden');
     }
 
-    // Event bindings
-    document.getElementById('btnStart').onclick = runSession;
-    document.getElementById('btnNewSession').onclick = resetToStart;
-    document.getElementById('btnDownload').onclick = () => lastDataUrl && downloadImage(lastDataUrl);
-    document.getElementById('btnPrint').onclick = () => window.print();
-    document.getElementById('btnQR').onclick = openQR;
-    document.getElementById('btnReviewQR').onclick = openQR;
-    document.getElementById('btnCloseQR').onclick = () => els.qrModal.classList.add('hidden');
+    function openQR(forceFolder = false) {
+      const url = forceFolder
+        ? (settings.driveUrl || DEFAULT_DRIVE_FOLDER_URL)
+        : (lastUploadedUrl || settings.driveUrl || DEFAULT_DRIVE_FOLDER_URL);
+      els.qrUrlText.textContent = url;
+      els.qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=168x168&data=${encodeURIComponent(url)}`;
+      els.qrModal.classList.remove('hidden');
 
-    document.getElementById('btnSettings').onclick = () => {
-      const entered = prompt('Enter Settings PIN (default 2027):');
+      // 45-second auto-close timer for QR screen
+      clearInterval(qrTimer);
+      let qrLeft = 45;
+      els.qrTimerText.textContent = `Closing in ${qrLeft}s`;
+      qrTimer = setInterval(() => {
+        qrLeft--;
+        if (qrLeft <= 0) {
+          clearInterval(qrTimer);
+          els.qrModal.classList.add('hidden');
+          // If opened from guest review screen, also return to start
+          if (!forceFolder) {
+            resetToStart();
+          }
+        } else {
+          els.qrTimerText.textContent = `Closing in ${qrLeft}s`;
+        }
+      }, 1000);
+    }
+
+    function openHostMenu() {
+      const entered = prompt('Enter Host PIN:');
       if (entered !== settings.pin) return;
       els.yearInput.value = settings.year;
       els.greetingInput.value = settings.greeting;
@@ -712,24 +838,59 @@
       els.autoSaveToggle.checked = settings.autoSave;
       els.pinInput.value = settings.pin;
       els.settingsModal.classList.remove('hidden');
-    };
+    }
+
+    // Secret 5-tap trigger on top title to open Host Menu
+    let hostTapCount = 0;
+    let hostTapTimer = null;
+    document.getElementById('secretHostTrigger').addEventListener('click', () => {
+      hostTapCount++;
+      clearTimeout(hostTapTimer);
+      hostTapTimer = setTimeout(() => { hostTapCount = 0; }, 1800);
+      if (hostTapCount >= 5) {
+        hostTapCount = 0;
+        openHostMenu();
+      }
+    });
+
+    // Event bindings
+    document.getElementById('btnStart').onclick = runSession;
+    document.getElementById('btnCancelSession').onclick = cancelSession;
+    document.getElementById('btnNewSession').onclick = resetToStart;
+    document.getElementById('btnReviewQR').onclick = () => openQR(false);
+    document.getElementById('btnCloseQR').onclick = closeQR;
+
     document.getElementById('btnCancelSettings').onclick = () => els.settingsModal.classList.add('hidden');
     document.getElementById('btnSaveSettings').onclick = async () => {
       settings.cameraId = els.cameraSelect.value;
       settings.year = els.yearInput.value.trim() || '2027';
-      settings.greeting = els.greetingInput.value.trim() || 'HAPPY NEW YEAR';
+      settings.greeting = els.greetingInput.value.trim() || 'HAPPY NEW YEAR!';
       settings.countdown = Math.max(2, parseInt(els.countdownInput.value, 10) || 3);
       settings.driveUrl = els.driveUrlInput.value.trim() || DEFAULT_DRIVE_FOLDER_URL;
       settings.mirror = els.mirrorToggle.checked;
       settings.sound = els.soundToggle.checked;
       settings.autoSave = els.autoSaveToggle.checked;
-      settings.pin = els.pinInput.value || '2027';
+      settings.pin = els.pinInput.value || '1277';
       localStorage.setItem('nyeBoothSettings', JSON.stringify(settings));
       els.settingsModal.classList.add('hidden');
       await startCamera();
     };
 
-    document.getElementById('btnGallery').onclick = () => {
+    document.getElementById('btnHostQR').onclick = () => {
+      els.settingsModal.classList.add('hidden');
+      openQR(true);
+    };
+
+    document.getElementById('btnFullscreen').onclick = () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+
+    document.getElementById('btnHostGallery').onclick = () => {
+      els.settingsModal.classList.add('hidden');
       els.galleryGrid.innerHTML = '';
       savedImages.forEach(src => {
         const img = document.createElement('img');
