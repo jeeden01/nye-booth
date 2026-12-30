@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NYE 2027 Photobooth</title>
+  <title>Eden's NYE 2027 Photobooth</title>
   <style>
     :root {
       --bg-dark: #07192f;
@@ -220,4 +220,550 @@
       font-size: 1rem;
     }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .modal-footer { display: flex; justify-content:
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+    .qr-box { background: white; padding: 14px; border-radius: 12px; align-self: center; }
+
+    /* Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .gallery-grid img {
+      width: 100%;
+      border-radius: 8px;
+      border: 2px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printTarget, #printTarget * { visibility: visible; }
+      #printTarget {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">❄️ <span>Eden's</span> New Year's Eve Party</div>
+    <div style="display:flex; gap:8px;">
+      <button class="icon-btn" id="btnGallery">Gallery</button>
+      <button class="icon-btn" id="btnQR">QR Code</button>
+      <button class="icon-btn" id="btnSettings">⚙️ Settings</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <video id="preview" autoplay playsinline muted class="mirror"></video>
+
+    <div class="overlay-ui" id="startOverlay">
+      <div style="text-align:center; margin-bottom:24px; text-shadow:0 4px 18px rgba(0,0,0,0.75);">
+        <div style="font-size:clamp(1.8rem, 5vw, 3.2rem); font-weight:900; color:#f1faee;">
+          Eden's New Year's Eve Party
+        </div>
+        <div style="font-size:clamp(1.2rem, 3vw, 1.8rem); font-weight:800; color:#e63946; letter-spacing:2px;">
+          RING IN 2027!
+        </div>
+      </div>
+      <button class="start-btn" id="btnStart">TAP TO START</button>
+      <div class="hint-pill">4-photo winter card • Auto-saves to Google Drive</div>
+    </div>
+
+    <div class="countdown-layer hidden" id="countdownLayer">
+      <div class="shot-badge" id="shotBadge">Photo 1 of 4</div>
+      <div class="count-num" id="countNum">3</div>
+    </div>
+
+    <div class="review-screen hidden" id="reviewScreen">
+      <img id="reviewImg" class="review-img" alt="NYE 2027 Montage" />
+      <div class="review-actions">
+        <button class="btn-primary" id="btnReviewQR">Show QR Code</button>
+        <button class="btn-secondary" id="btnNewSession">Start Next Group</button>
+        <button class="btn-secondary" id="btnDownload">Download Copy</button>
+        <button class="btn-secondary" id="btnPrint">Print</button>
+      </div>
+      <div class="auto-reset-text" id="autoResetText">Saving to Google Drive...</div>
+    </div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+  <canvas id="workCanvas" width="1800" height="900" class="hidden"></canvas>
+  <img id="printTarget" class="hidden" alt="" />
+
+  <!-- QR Modal -->
+  <div class="modal-backdrop hidden" id="qrModal">
+    <div class="modal" style="text-align:center;">
+      <h2>Scan for Your Photos</h2>
+      <p style="margin:0; color:var(--text-muted); font-size:0.95rem;">Scan with your phone camera to view & download your photo.</p>
+      <div class="qr-box">
+        <img id="qrImg" width="220" height="220" alt="QR Code" />
+      </div>
+      <p id="qrUrlText" style="margin:0; font-size:0.8rem; word-break:break-all; color:var(--ice-blue);"></p>
+      <div class="modal-footer" style="justify-content:center;">
+        <button class="btn-primary" id="btnCloseQR">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal">
+      <h2>Booth Settings</h2>
+      <div class="field">
+        <label>Camera</label>
+        <select id="cameraSelect"></select>
+      </div>
+      <div class="field">
+        <label>Year Headline</label>
+        <input type="text" id="yearInput" value="2027" />
+      </div>
+      <div class="field">
+        <label>Greeting Text</label>
+        <input type="text" id="greetingInput" value="HAPPY NEW YEAR" />
+      </div>
+      <div class="field">
+        <label>Countdown Seconds</label>
+        <input type="number" id="countdownInput" min="2" max="10" value="3" />
+      </div>
+      <div class="field">
+        <label>Google Drive Shared Folder URL (QR Fallback)</label>
+        <input type="url" id="driveUrlInput" />
+      </div>
+      <div class="row">
+        <label for="mirrorToggle">Mirror Live Preview</label>
+        <input type="checkbox" id="mirrorToggle" checked />
+      </div>
+      <div class="row">
+        <label for="soundToggle">Countdown Beeps</label>
+        <input type="checkbox" id="soundToggle" checked />
+      </div>
+      <div class="row">
+        <label for="autoSaveToggle">Also Download Local Copy</label>
+        <input type="checkbox" id="autoSaveToggle" />
+      </div>
+      <div class="field">
+        <label>Settings PIN</label>
+        <input type="password" id="pinInput" value="2027" />
+      </div>
+      <div class="modal-footer">
+        <button class="icon-btn" id="btnCancelSettings">Cancel</button>
+        <button class="btn-primary" id="btnSaveSettings">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gallery Modal -->
+  <div class="modal-backdrop hidden" id="galleryModal">
+    <div class="modal" style="max-width:720px;">
+      <div class="row">
+        <h2>Saved Session Photos</h2>
+        <button class="icon-btn" id="btnCloseGallery">Close</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const DRIVE_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbzZQbgLaCJe5qma9RGCemccwDwY1dMOeVs4y1b9jLHzD3ornKj-hq27aJLTes3EvCokYg/exec';
+    const DEFAULT_DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1QVrgbsNGMsAr0bPEyzqHduuUB1_Y8Kkc?usp=drive_link';
+
+    const els = {
+      video: document.getElementById('preview'),
+      startOverlay: document.getElementById('startOverlay'),
+      countdownLayer: document.getElementById('countdownLayer'),
+      shotBadge: document.getElementById('shotBadge'),
+      countNum: document.getElementById('countNum'),
+      flash: document.getElementById('flash'),
+      reviewScreen: document.getElementById('reviewScreen'),
+      reviewImg: document.getElementById('reviewImg'),
+      autoResetText: document.getElementById('autoResetText'),
+      canvas: document.getElementById('workCanvas'),
+      printTarget: document.getElementById('printTarget'),
+      qrModal: document.getElementById('qrModal'),
+      qrImg: document.getElementById('qrImg'),
+      qrUrlText: document.getElementById('qrUrlText'),
+      settingsModal: document.getElementById('settingsModal'),
+      galleryModal: document.getElementById('galleryModal'),
+      galleryGrid: document.getElementById('galleryGrid'),
+      cameraSelect: document.getElementById('cameraSelect'),
+      yearInput: document.getElementById('yearInput'),
+      greetingInput: document.getElementById('greetingInput'),
+      countdownInput: document.getElementById('countdownInput'),
+      driveUrlInput: document.getElementById('driveUrlInput'),
+      mirrorToggle: document.getElementById('mirrorToggle'),
+      soundToggle: document.getElementById('soundToggle'),
+      autoSaveToggle: document.getElementById('autoSaveToggle'),
+      pinInput: document.getElementById('pinInput'),
+    };
+
+    const settings = Object.assign({
+      cameraId: '',
+      year: '2027',
+      greeting: 'HAPPY NEW YEAR',
+      countdown: 3,
+      driveUrl: DEFAULT_DRIVE_FOLDER_URL,
+      mirror: true,
+      sound: true,
+      autoSave: false,
+      pin: '2027',
+    }, JSON.parse(localStorage.getItem('nyeBoothSettings') || '{}'));
+
+    let currentStream = null;
+    let lastDataUrl = '';
+    let lastUploadedUrl = '';
+    let resetTimer = null;
+    let savedImages = [];
+
+    function beep(freq = 880, dur = 0.12) {
+      if (!settings.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+        osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    async function loadCameras() {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const cams = devices.filter(d => d.kind === 'videoinput');
+      els.cameraSelect.innerHTML = '';
+      cams.forEach((cam, i) => {
+        const opt = document.createElement('option');
+        opt.value = cam.deviceId;
+        opt.textContent = cam.label || `Camera ${i + 1}`;
+        if (cam.deviceId === settings.cameraId) opt.selected = true;
+        els.cameraSelect.appendChild(opt);
+      });
+    }
+
+    async function startCamera() {
+      if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+      }
+      const constraints = {
+        video: settings.cameraId
+          ? { deviceId: { exact: settings.cameraId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+          : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      };
+      try {
+        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+        els.video.srcObject = currentStream;
+        els.video.classList.toggle('mirror', settings.mirror);
+        await loadCameras();
+      } catch (err) {
+        alert('Camera permission needed. Please allow camera access in your browser settings.');
+      }
+    }
+
+    function captureFrame() {
+      const c = document.createElement('canvas');
+      c.width = els.video.videoWidth || 1280;
+      c.height = els.video.videoHeight || 720;
+      const ctx = c.getContext('2d');
+      if (settings.mirror) {
+        ctx.translate(c.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(els.video, 0, 0, c.width, c.height);
+      return c;
+    }
+
+    function drawCover(ctx, img, x, y, w, h) {
+      const imgRatio = img.width / img.height;
+      const boxRatio = w / h;
+      let sx, sy, sw, sh;
+      if (imgRatio > boxRatio) {
+        sh = img.height;
+        sw = sh * boxRatio;
+        sx = (img.width - sw) / 2;
+        sy = 0;
+      } else {
+        sw = img.width;
+        sh = sw / boxRatio;
+        sx = 0;
+        sy = (img.height - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function drawSnowflake(ctx, x, y, r, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+      ctx.lineWidth = Math.max(1.5, r * 0.12);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -r);
+        ctx.moveTo(0, -r * 0.6);
+        ctx.lineTo(-r * 0.25, -r * 0.8);
+        ctx.moveTo(0, -r * 0.6);
+        ctx.lineTo(r * 0.25, -r * 0.8);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function buildMontage(photos) {
+      const ctx = els.canvas.getContext('2d');
+      const W = 1800, H = 900;
+
+      // Crisp winter blue gradient background
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#0b2545');
+      grad.addColorStop(0.5, '#1b4965');
+      grad.addColorStop(1, '#3d8cb3');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft frosty bokeh circles
+      for (let i = 0; i < 42; i++) {
+        const bx = (i * 197) % W;
+        const by = (i * 131) % H;
+        const br = 12 + (i % 5) * 18;
+        ctx.fillStyle = `rgba(220, 244, 255, ${0.04 + (i % 4) * 0.025})`;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Crisp white snowflakes
+      const flakes = [
+        [930, 110, 34, 0.75], [1080, 65, 22, 0.55], [1700, 105, 38, 0.8],
+        [1630, 250, 24, 0.6], [1725, 420, 28, 0.65], [970, 360, 26, 0.55],
+        [52, 70, 26, 0.6], [860, 440, 20, 0.5], [1160, 470, 18, 0.45],
+        [1410, 75, 20, 0.55], [1560, 455, 22, 0.55]
+      ];
+      flakes.forEach(([x, y, r, a]) => drawSnowflake(ctx, x, y, r, a));
+
+      // Top-left featured Photo 1 white frame
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(72, 42, 780, 466);
+      ctx.restore();
+      drawCover(ctx, photos[0], 90, 60, 744, 430);
+
+      // Bottom white strip for Photos 2, 3, 4
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(72, 536, 1656, 326);
+      ctx.restore();
+
+      const slotW = 532, slotH = 290, gap = 12, startX = 90, startY = 554;
+      for (let i = 0; i < 3; i++) {
+        drawCover(ctx, photos[i + 1], startX + i * (slotW + gap), startY, slotW, slotH);
+      }
+
+      // Contemporary Red "2027" + crisp white "HAPPY NEW YEAR"
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 265px "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+      ctx.shadowColor = 'rgba(7, 25, 47, 0.55)';
+      ctx.shadowBlur = 20;
+      ctx.shadowOffsetY = 10;
+      ctx.fillStyle = '#e63946';
+      ctx.fillText(settings.year || '2027', 1310, 260);
+
+      // Subtle white crisp outline highlight on year
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.strokeText(settings.year || '2027', 1310, 260);
+
+      ctx.font = '800 48px "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+      ctx.fillStyle = '#f1faee';
+      ctx.shadowBlur = 10;
+      ctx.fillText((settings.greeting || 'HAPPY NEW YEAR').toUpperCase(), 1310, 425);
+      ctx.restore();
+
+      return els.canvas.toDataURL('image/png');
+    }
+
+    function downloadImage(dataUrl) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `NYE_${settings.year}_${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function uploadToDrive(dataUrl) {
+      lastUploadedUrl = '';
+      els.autoResetText.textContent = 'Saving to Google Drive...';
+      try {
+        const res = await fetch(DRIVE_UPLOAD_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            filename: `NYE_${settings.year}_${Date.now()}.png`,
+            image: dataUrl
+          })
+        });
+        const json = await res.json();
+        if (json.ok && json.url) {
+          lastUploadedUrl = json.url;
+          els.autoResetText.textContent = 'Saved to Google Drive! Tap "Show QR Code" to grab it.';
+        } else {
+          els.autoResetText.textContent = 'Saved locally (Drive upload returned an error).';
+        }
+      } catch (err) {
+        els.autoResetText.textContent = 'Saved locally on tablet (offline).';
+      }
+    }
+
+    async function runSession() {
+      clearInterval(resetTimer);
+      els.startOverlay.classList.add('hidden');
+      els.reviewScreen.classList.add('hidden');
+      els.countdownLayer.classList.remove('hidden');
+
+      const photos = [];
+      for (let i = 1; i <= 4; i++) {
+        els.shotBadge.textContent = `Photo ${i} of 4`;
+        for (let t = settings.countdown; t >= 1; t--) {
+          els.countNum.textContent = t;
+          beep(660, 0.1);
+          await new Promise(r => setTimeout(r, 900));
+        }
+        els.countNum.textContent = '😊';
+        beep(1100, 0.18);
+        els.flash.classList.add('active');
+        photos.push(captureFrame());
+        await new Promise(r => setTimeout(r, 120));
+        els.flash.classList.remove('active');
+        if (i < 4) await new Promise(r => setTimeout(r, 850));
+      }
+
+      els.countdownLayer.classList.add('hidden');
+      lastDataUrl = buildMontage(photos);
+      savedImages.unshift(lastDataUrl);
+      els.reviewImg.src = lastDataUrl;
+      els.printTarget.src = lastDataUrl;
+      els.reviewScreen.classList.remove('hidden');
+
+      // Always upload to Google Drive automatically
+      uploadToDrive(lastDataUrl);
+
+      if (settings.autoSave) {
+        downloadImage(lastDataUrl);
+      }
+
+      let left = 20;
+      resetTimer = setInterval(() => {
+        left--;
+        if (left <= 0 && els.qrModal.classList.contains('hidden')) {
+          resetToStart();
+        }
+      }, 1000);
+    }
+
+    function resetToStart() {
+      clearInterval(resetTimer);
+      els.reviewScreen.classList.add('hidden');
+      els.startOverlay.classList.remove('hidden');
+    }
+
+    function openQR() {
+      const url = lastUploadedUrl || settings.driveUrl || DEFAULT_DRIVE_FOLDER_URL;
+      els.qrUrlText.textContent = url;
+      els.qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+      els.qrModal.classList.remove('hidden');
+    }
+
+    // Event bindings
+    document.getElementById('btnStart').onclick = runSession;
+    document.getElementById('btnNewSession').onclick = resetToStart;
+    document.getElementById('btnDownload').onclick = () => lastDataUrl && downloadImage(lastDataUrl);
+    document.getElementById('btnPrint').onclick = () => window.print();
+    document.getElementById('btnQR').onclick = openQR;
+    document.getElementById('btnReviewQR').onclick = openQR;
+    document.getElementById('btnCloseQR').onclick = () => els.qrModal.classList.add('hidden');
+
+    document.getElementById('btnSettings').onclick = () => {
+      const entered = prompt('Enter Settings PIN (default 2027):');
+      if (entered !== settings.pin) return;
+      els.yearInput.value = settings.year;
+      els.greetingInput.value = settings.greeting;
+      els.countdownInput.value = settings.countdown;
+      els.driveUrlInput.value = settings.driveUrl;
+      els.mirrorToggle.checked = settings.mirror;
+      els.soundToggle.checked = settings.sound;
+      els.autoSaveToggle.checked = settings.autoSave;
+      els.pinInput.value = settings.pin;
+      els.settingsModal.classList.remove('hidden');
+    };
+    document.getElementById('btnCancelSettings').onclick = () => els.settingsModal.classList.add('hidden');
+    document.getElementById('btnSaveSettings').onclick = async () => {
+      settings.cameraId = els.cameraSelect.value;
+      settings.year = els.yearInput.value.trim() || '2027';
+      settings.greeting = els.greetingInput.value.trim() || 'HAPPY NEW YEAR';
+      settings.countdown = Math.max(2, parseInt(els.countdownInput.value, 10) || 3);
+      settings.driveUrl = els.driveUrlInput.value.trim() || DEFAULT_DRIVE_FOLDER_URL;
+      settings.mirror = els.mirrorToggle.checked;
+      settings.sound = els.soundToggle.checked;
+      settings.autoSave = els.autoSaveToggle.checked;
+      settings.pin = els.pinInput.value || '2027';
+      localStorage.setItem('nyeBoothSettings', JSON.stringify(settings));
+      els.settingsModal.classList.add('hidden');
+      await startCamera();
+    };
+
+    document.getElementById('btnGallery').onclick = () => {
+      els.galleryGrid.innerHTML = '';
+      savedImages.forEach(src => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.onclick = () => downloadImage(src);
+        els.galleryGrid.appendChild(img);
+      });
+      els.galleryModal.classList.remove('hidden');
+    };
+    document.getElementById('btnCloseGallery').onclick = () => els.galleryModal.classList.add('hidden');
+
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space' && !els.startOverlay.classList.contains('hidden')) {
+        e.preventDefault();
+        runSession();
+      }
+    });
+
+    // Keep tablet screen awake
+    let wakeLock = null;
+    async function keepScreenAwake() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (err) {}
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') keepScreenAwake();
+    });
+    window.addEventListener('click', keepScreenAwake, { once: true });
+    keepScreenAwake();
+
+    startCamera();
+  </script>
+</body>
+</html>
