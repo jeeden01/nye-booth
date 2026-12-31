@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0a2a66" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Eden's New Year's Eve Party - 2027 Photobooth</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -314,10 +317,28 @@
       cursor: pointer;
     }
 
-    /* Compact layout for phones rotated to landscape */
+    /* Compact layout for phones rotated to landscape: move title to left sidebar */
     @media (orientation: landscape) and (max-height: 520px) {
-      .topbar { padding: 6px 14px; }
-      .brand { font-size: 1.25rem; gap: 8px; }
+      body { flex-direction: row; }
+      .topbar {
+        width: 48px;
+        height: 100dvh;
+        padding: 12px 6px;
+        padding-left: max(6px, env(safe-area-inset-left));
+        border-bottom: none;
+        border-right: 1px solid rgba(200, 232, 255, 0.3);
+        flex-shrink: 0;
+      }
+      .brand {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-size: clamp(0.85rem, 3.6vh, 1.15rem);
+        letter-spacing: 1.2px;
+        gap: 8px;
+        white-space: nowrap;
+      }
+      video#preview { object-fit: cover; }
+
       .overlay-ui { padding: 14px 16px 16px; }
       .ring-in-title { font-size: clamp(2rem, 11vh, 3.2rem); letter-spacing: 2px; }
       .start-btn { font-size: 1.2rem; padding: 12px 30px; }
@@ -864,6 +885,11 @@
     }
 
     async function runSession() {
+      // Auto-enter fullscreen on supported browsers (Android Chrome / Desktop)
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+
       sessionCancelled = false;
       clearInterval(resetTimer);
       clearInterval(qrTimer);
