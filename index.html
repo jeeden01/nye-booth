@@ -7,7 +7,7 @@
   <title>Eden's New Year's Eve Party - 2027 Photobooth</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-dark: #0a2a66;
@@ -25,6 +25,7 @@
       background: var(--bg-dark);
       color: var(--frost);
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -92,7 +93,7 @@
     video#preview {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
     }
     .mirror { transform: scaleX(-1); }
 
@@ -264,9 +265,16 @@
     .qr-modal-box {
       max-width: 420px;
       padding: 18px 20px;
-      gap: 9px;
+      gap: 10px;
       overflow: hidden;
       text-align: center;
+    }
+    .qr-note-highlight {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #ffe066;
+      line-height: 1.35;
     }
     .modal h2 { margin: 0; font-size: 1.3rem; color: var(--frost); }
     .field { display: flex; flex-direction: column; gap: 6px; }
@@ -305,6 +313,27 @@
       border: 2px solid rgba(255,255,255,0.25);
       cursor: pointer;
     }
+
+    /* Compact layout for phones rotated to landscape */
+    @media (orientation: landscape) and (max-height: 520px) {
+      .topbar { padding: 6px 14px; }
+      .brand { font-size: 1.25rem; gap: 8px; }
+      .overlay-ui { padding: 14px 16px 16px; }
+      .ring-in-title { font-size: clamp(2rem, 11vh, 3.2rem); letter-spacing: 2px; }
+      .start-btn { font-size: 1.2rem; padding: 12px 30px; }
+      .hint-pill { margin-top: 8px; font-size: 0.78rem; padding: 4px 12px; }
+
+      .shot-badge { top: 10px; font-size: 1rem; padding: 6px 16px; }
+      .count-num { font-size: 42vh; }
+      .cancel-btn { bottom: 12px; padding: 8px 22px; font-size: 0.95rem; }
+
+      .review-screen { flex-direction: row; padding: 12px; gap: 16px; }
+      .review-img { max-width: 58vw; max-height: 82dvh; }
+      .review-actions { flex-direction: column; gap: 8px; }
+
+      .qr-modal-box { padding: 12px 16px; gap: 6px; max-height: 94dvh; }
+      #qrImg { width: 120px; height: 120px; }
+    }
   </style>
 </head>
 <body>
@@ -325,12 +354,12 @@
       <div class="ring-in-title">RING IN 2027!</div>
       <div class="start-controls">
         <button class="start-btn" id="btnStart">TAP TO START</button>
-        <div class="hint-pill">4-photo winter card • Auto-saves to Google Drive</div>
+        <div class="hint-pill">3-photo winter card • Auto-saves to Google Drive</div>
       </div>
     </div>
 
     <div class="countdown-layer hidden" id="countdownLayer">
-      <div class="shot-badge" id="shotBadge">Photo 1 of 4</div>
+      <div class="shot-badge" id="shotBadge">Photo 1 of 3</div>
       <div class="count-num" id="countNum">3</div>
       <button class="cancel-btn" id="btnCancelSession">Start Over</button>
     </div>
@@ -338,7 +367,7 @@
     <div class="review-screen hidden" id="reviewScreen">
       <img id="reviewImg" class="review-img" alt="NYE 2027 Montage" />
       <div class="review-actions">
-        <button class="btn-primary" id="btnReviewQR">Show QR Code</button>
+        <button class="btn-primary" id="btnReviewQR">Download a Copy</button>
         <button class="btn-secondary" id="btnNewSession">Start Next Group</button>
       </div>
       <div class="auto-reset-text" id="autoResetText">Saving to Google Drive...</div>
@@ -348,18 +377,18 @@
 
   <canvas id="workCanvas" width="1800" height="900" class="hidden"></canvas>
 
-  <!-- QR Modal -->
+  <!-- QR / Download Modal -->
   <div class="modal-backdrop hidden" id="qrModal">
     <div class="modal qr-modal-box">
-      <h2>Scan for Your Photos</h2>
-      <p style="margin:0; color:var(--text-muted); font-size:0.88rem;">Scan with your phone camera to view & download your photo.</p>
+      <h2>Download a Copy</h2>
+      <p id="qrSubtitle" style="margin:0; color:var(--text-muted); font-size:0.88rem;">Scan with your phone camera to view &amp; download your photo.</p>
       <div class="qr-box">
         <img id="qrImg" width="168" height="168" alt="QR Code" />
       </div>
-      <p id="qrUrlText" style="margin:0; font-size:0.72rem; word-break:break-all; color:var(--ice-blue); line-height:1.25;"></p>
-      <p style="margin:0; font-size:0.84rem; color:var(--frost); line-height:1.35;">Don't worry if you don't want to download or share it now—the Edens will be sharing all the photos after the party!</p>
+      <p class="qr-note-highlight">Don't worry if you don't want to download or share it now—the Edens will be sharing all the photos after the party!</p>
       <div class="timer-pill" id="qrTimerText" style="align-self:center;">Closing in 45s</div>
-      <div class="modal-footer" style="justify-content:center;">
+      <div class="modal-footer" style="justify-content:center; flex-wrap:wrap;">
+        <button class="btn-secondary" id="btnSaveToPhone">Save to Phone</button>
         <button class="btn-primary" id="btnCloseQR">Done</button>
       </div>
     </div>
@@ -406,6 +435,10 @@
         <label for="autoSaveToggle">Also Download Local Copy</label>
         <input type="checkbox" id="autoSaveToggle" />
       </div>
+      <div class="row">
+        <label for="kioskHideSaveToggle">Tablet Mode (sets countdown to 5s &amp; customizes "Download a Copy" menu for QR-only)</label>
+        <input type="checkbox" id="kioskHideSaveToggle" />
+      </div>
       <div class="field">
         <label>Host PIN</label>
         <input type="password" id="pinInput" value="1277" />
@@ -444,9 +477,10 @@
       timerText: document.getElementById('timerText'),
       canvas: document.getElementById('workCanvas'),
       qrModal: document.getElementById('qrModal'),
+      qrSubtitle: document.getElementById('qrSubtitle'),
       qrImg: document.getElementById('qrImg'),
-      qrUrlText: document.getElementById('qrUrlText'),
       qrTimerText: document.getElementById('qrTimerText'),
+      btnSaveToPhone: document.getElementById('btnSaveToPhone'),
       settingsModal: document.getElementById('settingsModal'),
       galleryModal: document.getElementById('galleryModal'),
       galleryGrid: document.getElementById('galleryGrid'),
@@ -458,6 +492,7 @@
       mirrorToggle: document.getElementById('mirrorToggle'),
       soundToggle: document.getElementById('soundToggle'),
       autoSaveToggle: document.getElementById('autoSaveToggle'),
+      kioskHideSaveToggle: document.getElementById('kioskHideSaveToggle'),
       pinInput: document.getElementById('pinInput'),
     };
 
@@ -470,6 +505,7 @@
       mirror: true,
       sound: true,
       autoSave: false,
+      kioskHideSave: false,
       pin: '1277',
     }, JSON.parse(localStorage.getItem('nyeBoothSettings') || '{}'));
 
@@ -522,6 +558,14 @@
       try {
         currentStream = await navigator.mediaDevices.getUserMedia(constraints);
         els.video.srcObject = currentStream;
+        // Auto zoom-out all the way if the browser & camera support it
+        try {
+          const [track] = currentStream.getVideoTracks();
+          const caps = track.getCapabilities ? track.getCapabilities() : {};
+          if (caps.zoom && typeof caps.zoom.min === 'number') {
+            await track.applyConstraints({ advanced: [{ zoom: caps.zoom.min }] });
+          }
+        } catch (e) {}
         els.video.classList.toggle('mirror', settings.mirror);
         await loadCameras();
       } catch (err) {
@@ -560,11 +604,92 @@
       ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
     }
 
+    function drawSilverPhoto(ctx, img, x, y, w, h, border = 5) {
+      // Soft drop shadow behind thin silver frame
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.38)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 6;
+
+      // Thin metallic silver gradient border
+      const frameGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      frameGrad.addColorStop(0, '#ffffff');
+      frameGrad.addColorStop(0.5, '#d5dfe9');
+      frameGrad.addColorStop(1, '#8fa0b2');
+      ctx.fillStyle = frameGrad;
+      ctx.fillRect(x - border, y - border, w + border * 2, h + border * 2);
+      ctx.restore();
+
+      drawCover(ctx, img, x, y, w, h);
+    }
+
+    // Refined, sharp tapering starburst with glowing center
+    function drawStarburst(ctx, x, y, r, isGold = false, rays = 4, alpha = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      const glowColor = isGold ? `rgba(255, 224, 140, ${0.42 * alpha})` : `rgba(220, 240, 255, ${0.42 * alpha})`;
+      const coreColor = isGold ? `rgba(255, 248, 220, ${alpha})` : `rgba(255, 255, 255, ${alpha})`;
+      const midColor = isGold ? `rgba(245, 206, 118, ${0.88 * alpha})` : `rgba(218, 232, 245, ${0.88 * alpha})`;
+
+      // Soft radial glow behind the center
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.52);
+      glow.addColorStop(0, glowColor);
+      glow.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.52, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw sharp tapering spikes
+      const drawSpikes = (count, len, thickness, rotOffset = 0) => {
+        ctx.save();
+        ctx.rotate(rotOffset);
+        ctx.fillStyle = midColor;
+        for (let i = 0; i < count; i++) {
+          ctx.rotate((Math.PI * 2) / count);
+          ctx.beginPath();
+          ctx.moveTo(0, -len);
+          ctx.quadraticCurveTo(thickness * 0.45, -thickness * 0.45, thickness, 0);
+          ctx.quadraticCurveTo(thickness * 0.45, thickness * 0.45, 0, len);
+          ctx.quadraticCurveTo(-thickness * 0.45, thickness * 0.45, -thickness, 0);
+          ctx.quadraticCurveTo(-thickness * 0.45, -thickness * 0.45, 0, -len);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      if (rays === 8) {
+        drawSpikes(4, r * 0.62, r * 0.045, Math.PI / 4);
+      }
+      drawSpikes(4, r, r * 0.075, 0);
+
+      // Bright crisp inner core
+      ctx.fillStyle = coreColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.085, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSparkleDust(ctx, dots) {
+      dots.forEach(([x, y, r, isGold, alpha]) => {
+        ctx.save();
+        ctx.fillStyle = isGold
+          ? `rgba(255, 232, 165, ${alpha})`
+          : `rgba(235, 245, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
     function drawSnowflake(ctx, x, y, r, alpha) {
       ctx.save();
       ctx.translate(x, y);
       ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-      ctx.lineWidth = Math.max(2.5, r * 0.085);
+      ctx.lineWidth = Math.max(2.2, r * 0.08);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       for (let i = 0; i < 6; i++) {
@@ -608,85 +733,99 @@
         ctx.fill();
       }
 
-      // Larger, crisper white snowflakes
+      // Delicate white snowflakes tucked strictly around the outer edges of the upper-right quadrant
       const flakes = [
-        [930, 115, 58, 0.92], [1110, 58, 36, 0.78], [1695, 115, 68, 0.95],
-        [1635, 285, 42, 0.82], [1730, 445, 48, 0.88], [945, 405, 46, 0.82],
-        [56, 76, 44, 0.85], [1420, 68, 34, 0.75], [1565, 465, 36, 0.78],
-        [1060, 465, 30, 0.72]
+        [960, 82, 42, 0.88], [1045, 58, 22, 0.72], [938, 165, 26, 0.78],
+        [1715, 88, 46, 0.90], [1632, 62, 24, 0.72], [1732, 172, 24, 0.76],
+        [938, 352, 24, 0.76], [962, 422, 34, 0.84], [1032, 442, 18, 0.68],
+        [1732, 350, 24, 0.76], [1712, 418, 38, 0.86], [1645, 438, 20, 0.70]
       ];
       flakes.forEach(([x, y, r, a]) => drawSnowflake(ctx, x, y, r, a));
 
-      // Top-left featured Photo 1 white frame
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.34)';
-      ctx.shadowBlur = 22;
-      ctx.shadowOffsetY = 8;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(72, 42, 780, 466);
-      ctx.restore();
-      drawCover(ctx, photos[0], 90, 60, 744, 430);
+      // 2x2 grid: upper-left, bottom-left, bottom-right photos + title in upper-right
+      const photoW = 820, photoH = 395;
+      const col1X = 56, col2X = 924;
+      const row1Y = 38, row2Y = 467;
 
-      // Bottom white strip for Photos 2, 3, 4
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.34)';
-      ctx.shadowBlur = 22;
-      ctx.shadowOffsetY = 6;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(72, 536, 1656, 326);
-      ctx.restore();
+      drawSilverPhoto(ctx, photos[0], col1X, row1Y, photoW, photoH, 5);
+      drawSilverPhoto(ctx, photos[1], col1X, row2Y, photoW, photoH, 5);
+      drawSilverPhoto(ctx, photos[2], col2X, row2Y, photoW, photoH, 5);
 
-      const slotW = 532, slotH = 290, gap = 12, startX = 90, startY = 554;
-      for (let i = 0; i < 3; i++) {
-        drawCover(ctx, photos[i + 1], startX + i * (slotW + gap), startY, slotW, slotH);
-      }
+      // --- ELEGANT STARBURST & SPARKLE CORNERS (overlapping further inward) ---
+      // Upper-left corner cluster
+      drawStarburst(ctx, 108, 92, 68, false, 8, 0.96);
+      drawStarburst(ctx, 198, 52, 36, true, 4, 0.92);
+      drawStarburst(ctx, 58, 176, 34, false, 4, 0.90);
+      drawStarburst(ctx, 162, 138, 26, true, 4, 0.88);
+      drawStarburst(ctx, 128, 162, 16, false, 4, 0.82);
+      drawStarburst(ctx, 278, 72, 20, true, 4, 0.85);
+      drawStarburst(ctx, 92, 232, 18, true, 4, 0.82);
+      drawStarburst(ctx, 224, 112, 14, false, 4, 0.78);
+      drawSparkleDust(ctx, [
+        [145, 72, 2.2, true, 0.9], [168, 98, 1.8, false, 0.85], [238, 62, 2.0, true, 0.85],
+        [255, 86, 1.4, false, 0.75], [82, 128, 1.9, true, 0.85], [76, 204, 1.6, false, 0.8],
+        [114, 192, 1.5, true, 0.75], [148, 208, 1.2, false, 0.65], [186, 165, 1.3, true, 0.7],
+        [68, 62, 2.1, false, 0.8], [312, 54, 1.5, true, 0.75], [48, 262, 1.5, false, 0.7]
+      ]);
 
-      // Diagonal, sleek, deeper red "2027"
+      // Bottom-left corner cluster
+      drawStarburst(ctx, 108, 808, 68, false, 8, 0.96);
+      drawStarburst(ctx, 198, 848, 38, true, 4, 0.92);
+      drawStarburst(ctx, 58, 724, 34, false, 4, 0.90);
+      drawStarburst(ctx, 162, 762, 26, true, 4, 0.88);
+      drawStarburst(ctx, 128, 738, 16, false, 4, 0.82);
+      drawStarburst(ctx, 278, 828, 20, true, 4, 0.85);
+      drawStarburst(ctx, 92, 668, 18, true, 4, 0.82);
+      drawStarburst(ctx, 224, 788, 14, false, 4, 0.78);
+      drawSparkleDust(ctx, [
+        [145, 828, 2.2, true, 0.9], [168, 802, 1.8, false, 0.85], [238, 838, 2.0, true, 0.85],
+        [255, 814, 1.4, false, 0.75], [82, 772, 1.9, true, 0.85], [76, 696, 1.6, false, 0.8],
+        [114, 708, 1.5, true, 0.75], [148, 692, 1.2, false, 0.65], [186, 735, 1.3, true, 0.7],
+        [68, 838, 2.1, false, 0.8], [312, 846, 1.5, true, 0.75], [48, 638, 1.5, false, 0.7]
+      ]);
+
+      // --- TITLE QUADRANT (Upper-Right) ---
+      // Thicker, bolder diagonal deep red "2027" tilted slightly upward
       ctx.save();
-      ctx.translate(1315, 222);
+      ctx.translate(1334, 186);
       ctx.rotate(-7 * Math.PI / 180);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '300 320px "Segoe UI Light", "Helvetica Neue", Helvetica, Arial, sans-serif';
-      ctx.shadowColor = 'rgba(5, 18, 48, 0.48)';
+      ctx.font = '800 185px "Montserrat", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+      ctx.shadowColor = 'rgba(4, 14, 38, 0.65)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 8;
       ctx.fillStyle = '#9b1b30';
       ctx.fillText(settings.year || '2027', 0, 0);
       ctx.restore();
 
-      // Larger "HAPPY NEW YEAR!"
+      // Larger, bolder "HAPPY NEW YEAR!"
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '500 58px "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif';
+      ctx.font = '800 62px "Montserrat", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(5, 18, 48, 0.45)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 3;
-      ctx.fillText((settings.greeting || 'HAPPY NEW YEAR!').toUpperCase(), 1315, 398);
-
-      // Clean, airy, frosted "Eden's New Year's Eve Party"
-      const partyText = "Eden's New Year's Eve Party";
-      ctx.font = '500 40px "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif';
-      if ('letterSpacing' in ctx) {
-        ctx.letterSpacing = '2.5px';
-      }
-      const iceGrad = ctx.createLinearGradient(0, 444, 0, 488);
-      iceGrad.addColorStop(0, '#ffffff');
-      iceGrad.addColorStop(0.55, '#dff3ff');
-      iceGrad.addColorStop(1, '#9fd6ff');
-
-      ctx.shadowColor = 'rgba(5, 18, 48, 0.55)';
-      ctx.shadowBlur = 8;
-      ctx.shadowOffsetY = 3;
-      ctx.fillStyle = iceGrad;
-      ctx.fillText(partyText, 1315, 466);
-
-      ctx.shadowColor = 'rgba(180, 232, 255, 0.75)';
+      ctx.shadowColor = 'rgba(4, 14, 38, 0.65)';
       ctx.shadowBlur = 12;
-      ctx.shadowOffsetY = 0;
-      ctx.fillText(partyText, 1315, 466);
+      ctx.shadowOffsetY = 4;
+      ctx.fillText((settings.greeting || 'HAPPY NEW YEAR!').toUpperCase(), 1334, 318);
+
+      // Bolder bright silver "Eden's New Year's Eve Party" with stronger dark shadow
+      const partyText = "Eden's New Year's Eve Party";
+      ctx.font = '700 44px "Montserrat", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+      if ('letterSpacing' in ctx) {
+        ctx.letterSpacing = '1.5px';
+      }
+      const silverGrad = ctx.createLinearGradient(0, 360, 0, 408);
+      silverGrad.addColorStop(0, '#ffffff');
+      silverGrad.addColorStop(0.5, '#d7e0ea');
+      silverGrad.addColorStop(1, '#a0aebf');
+
+      ctx.shadowColor = 'rgba(2, 10, 28, 0.92)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = silverGrad;
+      ctx.fillText(partyText, 1334, 384);
       ctx.restore();
 
       return els.canvas.toDataURL('image/png');
@@ -715,12 +854,12 @@
         const json = await res.json();
         if (json.ok && json.url) {
           lastUploadedUrl = json.url;
-          els.autoResetText.textContent = 'Saved to Google Drive! Tap "Show QR Code" to grab it.';
+          els.autoResetText.textContent = 'Saved to Google Drive! Tap "Download a Copy" to grab it.';
         } else {
-          els.autoResetText.textContent = 'Saved locally — tap "Show QR Code" for the party folder.';
+          els.autoResetText.textContent = 'Saved locally — tap "Download a Copy" for the party folder.';
         }
       } catch (err) {
-        els.autoResetText.textContent = 'Saved locally — tap "Show QR Code" for the party folder.';
+        els.autoResetText.textContent = 'Saved locally — tap "Download a Copy" for the party folder.';
       }
     }
 
@@ -733,10 +872,13 @@
       els.qrModal.classList.add('hidden');
       els.countdownLayer.classList.remove('hidden');
 
+      // Ensure Montserrat webfont is loaded before rendering canvas montage
+      try { await document.fonts.ready; } catch (e) {}
+
       const photos = [];
-      for (let i = 1; i <= 4; i++) {
+      for (let i = 1; i <= 3; i++) {
         if (sessionCancelled) return;
-        els.shotBadge.textContent = `Photo ${i} of 4`;
+        els.shotBadge.textContent = `Photo ${i} of 3`;
         for (let t = settings.countdown; t >= 1; t--) {
           if (sessionCancelled) return;
           els.countNum.textContent = t;
@@ -749,7 +891,7 @@
         photos.push(captureFrame());
         await new Promise(r => setTimeout(r, 150));
         if (sessionCancelled) return;
-        if (i < 4) await new Promise(r => setTimeout(r, 850));
+        if (i < 3) await new Promise(r => setTimeout(r, 850));
       }
 
       if (sessionCancelled) return;
@@ -804,8 +946,13 @@
       const url = forceFolder
         ? (settings.driveUrl || DEFAULT_DRIVE_FOLDER_URL)
         : (lastUploadedUrl || settings.driveUrl || DEFAULT_DRIVE_FOLDER_URL);
-      els.qrUrlText.textContent = url;
+      const isTabletMode = forceFolder || !lastDataUrl || settings.kioskHideSave;
+
       els.qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=168x168&data=${encodeURIComponent(url)}`;
+      els.btnSaveToPhone.classList.toggle('hidden', isTabletMode);
+      els.qrSubtitle.textContent = isTabletMode
+        ? 'Scan with your phone camera to view & download your photo.'
+        : 'Tap below to save a copy to your phone, or have a friend scan the QR code with their phone to save a copy.';
       els.qrModal.classList.remove('hidden');
 
       // 45-second auto-close timer for QR screen
@@ -837,6 +984,7 @@
       els.mirrorToggle.checked = settings.mirror;
       els.soundToggle.checked = settings.sound;
       els.autoSaveToggle.checked = settings.autoSave;
+      els.kioskHideSaveToggle.checked = settings.kioskHideSave;
       els.pinInput.value = settings.pin;
       els.settingsModal.classList.remove('hidden');
     }
@@ -859,10 +1007,19 @@
     document.getElementById('btnCancelSession').onclick = cancelSession;
     document.getElementById('btnNewSession').onclick = resetToStart;
     document.getElementById('btnReviewQR').onclick = () => openQR(false);
+    document.getElementById('btnSaveToPhone').onclick = () => {
+      if (lastDataUrl) downloadImage(lastDataUrl);
+    };
     document.getElementById('btnCloseQR').onclick = closeQR;
+
+    // Automatically tie Tablet Mode checkbox to 5s / 3s countdown
+    els.kioskHideSaveToggle.addEventListener('change', () => {
+      els.countdownInput.value = els.kioskHideSaveToggle.checked ? 5 : 3;
+    });
 
     document.getElementById('btnCancelSettings').onclick = () => els.settingsModal.classList.add('hidden');
     document.getElementById('btnSaveSettings').onclick = async () => {
+      const cameraChanged = settings.cameraId !== els.cameraSelect.value;
       settings.cameraId = els.cameraSelect.value;
       settings.year = els.yearInput.value.trim() || '2027';
       settings.greeting = els.greetingInput.value.trim() || 'HAPPY NEW YEAR!';
@@ -871,10 +1028,14 @@
       settings.mirror = els.mirrorToggle.checked;
       settings.sound = els.soundToggle.checked;
       settings.autoSave = els.autoSaveToggle.checked;
+      settings.kioskHideSave = els.kioskHideSaveToggle.checked;
       settings.pin = els.pinInput.value || '1277';
       localStorage.setItem('nyeBoothSettings', JSON.stringify(settings));
+      els.video.classList.toggle('mirror', settings.mirror);
       els.settingsModal.classList.add('hidden');
-      await startCamera();
+      if (cameraChanged) {
+        await startCamera();
+      }
     };
 
     document.getElementById('btnHostQR').onclick = () => {
