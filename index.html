@@ -389,10 +389,10 @@
       <img id="reviewImg" class="review-img" alt="NYE 2027 Montage" />
       <div class="review-actions">
         <button class="btn-primary" id="btnReviewQR">Download a Copy</button>
-        <button class="btn-secondary" id="btnNewSession">Start Next Group</button>
+        <button class="btn-secondary" id="btnNewSession">Start New Session</button>
       </div>
       <div class="auto-reset-text" id="autoResetText">Saving to Google Drive...</div>
-      <div class="timer-pill" id="timerText">Next group in 20s</div>
+      <div class="timer-pill hidden" id="timerText">Next session in 20s</div>
     </div>
   </div>
 
@@ -407,7 +407,7 @@
         <img id="qrImg" width="168" height="168" alt="QR Code" />
       </div>
       <p class="qr-note-highlight">Don't worry if you don't want to download or share it now—the Edens will be sharing all the photos after the party!</p>
-      <div class="timer-pill" id="qrTimerText" style="align-self:center;">Closing in 45s</div>
+      <div class="timer-pill hidden" id="qrTimerText" style="align-self:center;">Closing in 45s</div>
       <div class="modal-footer" style="justify-content:center; flex-wrap:wrap;">
         <button class="btn-secondary" id="btnSaveToPhone">Save to Phone</button>
         <button class="btn-primary" id="btnCloseQR">Done</button>
@@ -933,20 +933,26 @@
         downloadImage(lastDataUrl);
       }
 
-      let left = 20;
-      els.timerText.textContent = `Next group in ${left}s`;
-      resetTimer = setInterval(() => {
-        if (!els.qrModal.classList.contains('hidden')) {
-          els.timerText.textContent = 'Timer paused while viewing QR code';
-          return;
-        }
-        left--;
-        if (left <= 0) {
-          resetToStart();
-        } else {
-          els.timerText.textContent = `Next group in ${left}s`;
-        }
-      }, 1000);
+      // Only show and run the 20-second review screen timer in Tablet Mode
+      if (settings.kioskHideSave) {
+        els.timerText.classList.remove('hidden');
+        let left = 20;
+        els.timerText.textContent = `Next session in ${left}s`;
+        resetTimer = setInterval(() => {
+          if (!els.qrModal.classList.contains('hidden')) {
+            els.timerText.textContent = 'Timer paused while viewing QR code';
+            return;
+          }
+          left--;
+          if (left <= 0) {
+            resetToStart();
+          } else {
+            els.timerText.textContent = `Next session in ${left}s`;
+          }
+        }, 1000);
+      } else {
+        els.timerText.classList.add('hidden');
+      }
     }
 
     function cancelSession() {
@@ -981,23 +987,25 @@
         : 'Tap below to save a copy to your phone, or have a friend scan the QR code with their phone to save a copy.';
       els.qrModal.classList.remove('hidden');
 
-      // 45-second auto-close timer for QR screen
       clearInterval(qrTimer);
-      let qrLeft = 45;
-      els.qrTimerText.textContent = `Closing in ${qrLeft}s`;
-      qrTimer = setInterval(() => {
-        qrLeft--;
-        if (qrLeft <= 0) {
-          clearInterval(qrTimer);
-          els.qrModal.classList.add('hidden');
-          // If opened from guest review screen, also return to start
-          if (!forceFolder) {
+      if (settings.kioskHideSave && !forceFolder) {
+        // Only run the 45-second auto-close timer in Tablet Mode
+        els.qrTimerText.classList.remove('hidden');
+        let qrLeft = 45;
+        els.qrTimerText.textContent = `Closing in ${qrLeft}s`;
+        qrTimer = setInterval(() => {
+          qrLeft--;
+          if (qrLeft <= 0) {
+            clearInterval(qrTimer);
+            els.qrModal.classList.add('hidden');
             resetToStart();
+          } else {
+            els.qrTimerText.textContent = `Closing in ${qrLeft}s`;
           }
-        } else {
-          els.qrTimerText.textContent = `Closing in ${qrLeft}s`;
-        }
-      }, 1000);
+        }, 1000);
+      } else {
+        els.qrTimerText.classList.add('hidden');
+      }
     }
 
     function openHostMenu() {
